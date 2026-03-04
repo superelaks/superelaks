@@ -1,0 +1,80 @@
+backend:
+  name: github
+  repo: superelaks/superelaks  # <- zmień TWOJA_NAZWA na swój login GitHub
+  branch: main
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+locale: pl
+
+collections:
+  - name: "beats"
+    label: "🎵 Bity"
+    folder: "beats"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nazwa Beatu", name: "title", widget: "string" }
+      - { label: "Numer (np. 0126001)", name: "id", widget: "string" }
+      - { label: "BPM", name: "bpm", widget: "number" }
+      - { label: "Tonacja", name: "key", widget: "string", hint: "np. A min, F# maj" }
+      - label: "Gatunek"
+        name: "genre"
+        widget: "select"
+        options: ["Dark Trap", "Trap", "Boom Bap", "Drill", "Street", "Ambient Trap", "Instrumental"]
+      - label: "Typ licencji"
+        name: "license"
+        widget: "select"
+        options: ["Licencja MP3", "Licencja Unlimited", "Licencja Exclusive"]
+      - { label: "Cena (zł)", name: "price", widget: "number" }
+      - { label: "Plik audio (MP3)", name: "audio", widget: "file", required: false }
+      - { label: "Opis", name: "body", widget: "markdown", required: false }
+      - { label: "Aktywny", name: "active", widget: "boolean", default: true }
+
+  - name: "albums"
+    label: "💿 Albumy"
+    folder: "albums"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Tytuł Albumu", name: "title", widget: "string" }
+      - { label: "Rok wydania", name: "year", widget: "number" }
+      - { label: "Liczba tracków", name: "tracks", widget: "number" }
+      - { label: "Okładka", name: "cover", widget: "image", required: false }
+      - { label: "Cena CD (zł)", name: "price_cd", widget: "number", required: false }
+      - { label: "Cena Digital (zł)", name: "price_digital", widget: "number", required: false }
+      - { label: "Link Spotify", name: "spotify", widget: "string", required: false }
+      - { label: "Link YouTube", name: "youtube", widget: "string", required: false }
+      - { label: "Link SoundCloud", name: "soundcloud", widget: "string", required: false }
+      - { label: "Opis albumu", name: "body", widget: "markdown", required: false }
+
+  - name: "services"
+    label: "🎛️ Usługi"
+    folder: "services"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Nazwa usługi", name: "title", widget: "string" }
+      - { label: "Ikona (emoji)", name: "icon", widget: "string" }
+      - { label: "Opis", name: "description", widget: "text" }
+      - { label: "Cena od (zł)", name: "price_from", widget: "number" }
+      - { label: "Opis ceny", name: "price_label", widget: "string", hint: "np. od 300 zł / utwór" }
+      - { label: "Kolejność", name: "order", widget: "number" }
+
+  - name: "settings"
+    label: "⚙️ Ustawienia strony"
+    files:
+      - label: "Informacje ogólne"
+        name: "general"
+        file: "_data/settings.json"
+        fields:
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - { label: "Opis (hero)", name: "description", widget: "text" }
+          - { label: "Liczba beatów", name: "beats_count", widget: "string" }
+          - { label: "Lata doświadczenia", name: "years", widget: "string" }
+          - { label: "Email kontaktowy", name: "email", widget: "string" }
+          - { label: "Link SoundCloud", name: "soundcloud", widget: "string" }
+          - { label: "Link Instagram", name: "instagram", widget: "string" }
+          - { label: "Link YouTube", name: "youtube", widget: "string" }
+          - { label: "Link BeatStars", name: "beatstars", widget: "string" }

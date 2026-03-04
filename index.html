@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUPERELAKS — Beat Producer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #080808;
+    --deep: #0d0d0d;
+    --card: #111111;
+    --border: #1e1e1e;
+    --accent: #c8f135;
+    --accent2: #ff3c3c;
+    --white: #f0f0f0;
+    --gray: #555;
+    --lightgray: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    mix-blend-mode: difference;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--lightgray);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: var(--black) !important;
+    padding: 10px 20px !important;
+    font-weight: 800 !important;
+    letter-spacing: 1px !important;
+  }
+  .nav-cta:hover { background: var(--white) !important; color: var(--black) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 60% at 80% 30%, rgba(200, 241, 53, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 20% 70%, rgba(255, 60, 60, 0.04) 0%, transparent 60%),
+      var(--black);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(200,241,53,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,241,53,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.2s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 14vw, 200px);
+    line-height: 0.88;
+    letter-spacing: -2px;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  .hero-title .outline {
+    -webkit-text-stroke: 1px rgba(240,240,240,0.3);
+    color: transparent;
+  }
+
+  .hero-title .accent { color: var(--accent); }
+
+  .hero-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-desc {
+    max-width: 400px;
+    color: var(--lightgray);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 48px;
+  }
+
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* TICKER */
+  .ticker {
+    background: var(--accent);
+    padding: 12px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-flex;
+    animation: ticker 20s linear infinite;
+  }
+
+  .ticker-item {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--black);
+    letter-spacing: 3px;
+    margin: 0 32px;
+  }
+
+  .ticker-dot {
+    color: var(--black);
+    opacity: 0.4;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 100px 48px;
+    position: relative;
+  }
+
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 6vw, 80px);
+    line-height: 1;
+    letter-spacing: 1px;
+    margin-bottom: 60px;
+  }
+
+  /* BEATS STORE */
+  .beats-section { background: var(--deep); }
+
+  .beats-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 8px 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--lightgray);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    color: var(--black);
+    border-color: var(--accent);
+  }
+
+  .beats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .beat-card {
+    background: var(--card);
+    padding: 28px;
+    transition: background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .beat-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+    transform-origin: bottom;
+  }
+
+  .beat-card:hover { background: #161616; }
+  .beat-card:hover::before { transform: scaleY(1); }
+
+  .beat-id {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--gray);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .beat-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .beat-tags {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .beat-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    color: var(--gray);
+  }
+
+  .beat-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .beat-bpm {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--lightgray);
+  }
+
+  .beat-bpm span { color: var(--accent); font-weight: 700; }
+
+  .beat-waveform {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 20px;
+  }
+
+  .waveform-bar {
+    flex: 1;
+    background: var(--border);
+    border-radius: 1px;
+    transition: background 0.1s;
+  }
+
+  .beat-card:hover .waveform-bar { background: rgba(200, 241, 53, 0.3); }
+
+  .beat-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .beat-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+  }
+
+  .beat-price small {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--gray);
+    display: block;
+    font-weight: 400;
+  }
+
+  .beat-buy {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-play {
+    width: 40px; height: 40px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: none;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .btn-play:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-buy {
+    padding: 0 20px;
+    height: 40px;
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.2s;
+  }
+
+  .btn-buy:hover { background: var(--white); }
+
+  /* ALBUMS */
+  .albums-section { background: var(--black); }
+
+  .albums-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .album-card {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .album-art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+
+  .album-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: var(--border);
+    background: linear-gradient(135deg, #111, #0a0a0a);
+    letter-spacing: 4px;
+  }
+
+  .album-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, transparent 50%);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transform: translateY(60px);
+    transition: transform 0.3s;
+  }
+
+  .album-card:hover .album-overlay { transform: translateY(0); }
+
+  .album-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .album-year {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .album-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-stream {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: transparent;
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.2s;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-stream:hover { background: rgba(255,255,255,0.1); }
+
+  .btn-buy-album {
+    padding: 10px 16px;
+    background: var(--accent);
+    color: var(--black);
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    cursor: none;
+    transition: background 0.2s;
+  }
+
+  .btn-buy-album:hover { background: var(--white); }
+
+  /* SERVICES */
+  .services-section { background: var(--deep); }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .service-card {
+    background: var(--card);
+    padding: 48px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.2s;
+  }
+
+  .service-card:hover { background: #141414; }
+
+  .service-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 80px;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 20px;
+    transition: color 0.2s;
+  }
+
+  .service-card:hover .service-number { color: rgba(200,241,53,0.1); }
+
+  .service-icon {
+    font-size: 28px;
+    margin-bottom: 16px;
+  }
+
+  .service-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+  }
+
+  .service-desc {
+    color: var(--lightgray);
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+  }
+
+  .service-price {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  .service-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 4px;
+    transition: all 0.2s;
+  }
+
+  .service-cta:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ABOUT */
+  .about-section { background: var(--black); }
+
+  .about-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .about-visual {
+    position: relative;
+    aspect-ratio: 4/5;
+    background: var(--card);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .about-visual-inner {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 120px;
+    color: var(--border);
+    background: linear-gradient(135deg, #111 0%, #080808 100%);
+  }
+
+  .about-badge {
+    position: absolute;
+    bottom: -20px;
+    right: -20px;
+    width: 120px;
+    height: 120px;
+    background: var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .about-badge-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: var(--black);
+    line-height: 1;
+  }
+
+  .about-badge-txt {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--black);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .about-content p {
+    color: var(--lightgray);
+    font-size: 16px;
+    line-height: 1.8;
+    margin-bottom: 24px;
+  }
+
+  .about-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 36px;
+  }
+
+  .skill-tag {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--lightgray);
+    transition: all 0.2s;
+  }
+
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* CONTACT */
+  .contact-section {
+    background: var(--accent);
+    padding: 100px 48px;
+  }
+
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .contact-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(50px, 7vw, 100px);
+    color: var(--black);
+    line-height: 0.9;
+    letter-spacing: -1px;
+  }
+
+  .contact-sub {
+    margin-top: 24px;
+    color: rgba(0,0,0,0.6);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .form-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(0,0,0,0.5);
+  }
+
+  .form-input, .form-select, .form-textarea {
+    background: rgba(0,0,0,0.1);
+    border: 1px solid rgba(0,0,0,0.2);
+    padding: 14px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    color: var(--black);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .form-input::placeholder, .form-textarea::placeholder { color: rgba(0,0,0,0.3); }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--black); }
+
+  .form-textarea { resize: none; height: 120px; }
+
+  .form-submit {
+    background: var(--black);
+    color: var(--accent);
+    border: none;
+    padding: 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+
+  .form-submit:hover { background: #1a1a1a; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    padding: 60px 48px 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 48px;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: var(--white);
+  }
+  .footer-logo span { color: var(--accent); }
+
+  .footer-links {
+    display: flex;
+    gap: 60px;
+  }
+
+  .footer-col h4 {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray);
+    margin-bottom: 16px;
+  }
+
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul a {
+    color: var(--lightgray);
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+  .footer-col ul a:hover { color: var(--accent); }
+
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-copy {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--gray);
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: 20px;
+  }
+
+  .social-link {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--gray);
+    text-decoration: none;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+  .social-link:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  /* PLAYING STATE */
+  .beat-card.playing { background: #141414; }
+  .beat-card.playing::before { transform: scaleY(1); }
+  .beat-card.playing .waveform-bar { background: var(--accent) !important; animation: pulse 0.5s ease-in-out infinite alternate; }
+
+  @keyframes pulse {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">SUPER<span>ELAKS</span></a>
+  <ul class="nav-links">
+    <li><a href="#beats">Beats</a></li>
+    <li><a href="#albums">Albumy</a></li>
+    <li><a href="#services">Usługi</a></li>
+    <li><a href="#about">O mnie</a></li>
+    <li><a href="#contact" class="nav-cta">Kontakt</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div style="position:relative; z-index:2;">
+    <div class="hero-tag">// Warsaw-Based Beat Producer & Sound Designer</div>
+    <h1 class="hero-title">
+      SUPER<span class="outline">ELAKS</span><br>
+      <span class="accent">BEATS</span>
+    </h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">
+        Tworzę mroczne, uliczne bity hip-hopowe z analogowym brzmieniem. 
+        Produkcja muzyczna, mixing, mastering i sprzedaż płyt.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Beatów</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">10+</div>
+          <div class="stat-label">Lat Doświadczenia</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Klimatu</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">HIP HOP BEATS</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">MIXING & MASTERING</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">SPRZEDAŻ ALBUMÓW</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">DARK STREET SOUND</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">WARSAW PRODUCER</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">HIP HOP BEATS</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">MIXING & MASTERING</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">SPRZEDAŻ ALBUMÓW</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">DARK STREET SOUND</span><span class="ticker-dot">✦</span>
+    <span class="ticker-item">WARSAW PRODUCER</span><span class="ticker-dot">✦</span>
+  </div>
+</div>
+
+<!-- BEATS STORE -->
+<section class="beats-section" id="beats">
+  <div class="section-label">// 01 — Sklep z Beatami</div>
+  <h2 class="section-title">NAJNOWSZE<br>BITY</h2>
+  
+  <div class="beats-filters">
+    <button class="filter-btn active">Wszystkie</button>
+    <button class="filter-btn">Trap</button>
+    <button class="filter-btn">Boom Bap</button>
+    <button class="filter-btn">Drill</button>
+    <button class="filter-btn">Dark</button>
+    <button class="filter-btn">Instrumental</button>
+  </div>
+
+  <div class="beats-grid">
+    <!-- Beat 1 -->
+    <div class="beat-card" data-beat="1">
+      <div class="beat-id">#0126001</div>
+      <div class="beat-name">SHADOW WALK</div>
+      <div class="beat-tags">
+        <span class="beat-tag">Dark Trap</span>
+        <span class="beat-tag">Minor</span>
+      </div>
+      <div class="beat-meta">
+        <div class="beat-bpm">BPM <span>140</span></div>
+        <div class="beat-bpm">KEY <span>A min</span></div>
+      </div>
+      <div class="beat-waveform" id="wave1"></div>
+      <div class="beat-footer">
+        <div class="beat-price">
+          149 zł
+          <small>Licencja MP3</small>
+        </div>
+        <div class="beat-buy">
+          <button class="btn-play" onclick="togglePlay(1)">▶</button>
+          <button class="btn-buy">Kup Beat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 2 -->
+    <div class="beat-card" data-beat="2">
+      <div class="beat-id">#0126002</div>
+      <div class="beat-name">NEON CHROME</div>
+      <div class="beat-tags">
+        <span class="beat-tag">Boom Bap</span>
+        <span class="beat-tag">Lofi</span>
+      </div>
+      <div class="beat-meta">
+        <div class="beat-bpm">BPM <span>88</span></div>
+        <div class="beat-bpm">KEY <span>F# min</span></div>
+      </div>
+      <div class="beat-waveform" id="wave2"></div>
+      <div class="beat-footer">
+        <div class="beat-price">
+          199 zł
+          <small>Licencja Unlimited</small>
+        </div>
+        <div class="beat-buy">
+          <button class="btn-play" onclick="togglePlay(2)">▶</button>
+          <button class="btn-buy">Kup Beat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 3 -->
+    <div class="beat-card" data-beat="3">
+      <div class="beat-id">#0126003</div>
+      <div class="beat-name">COLD STEEL</div>
+      <div class="beat-tags">
+        <span class="beat-tag">Drill</span>
+        <span class="beat-tag">Hard</span>
+      </div>
+      <div class="beat-meta">
+        <div class="beat-bpm">BPM <span>145</span></div>
+        <div class="beat-bpm">KEY <span>C min</span></div>
+      </div>
+      <div class="beat-waveform" id="wave3"></div>
+      <div class="beat-footer">
+        <div class="beat-price">
+          299 zł
+          <small>Licencja Exclusive</small>
+        </div>
+        <div class="beat-buy">
+          <button class="btn-play" onclick="togglePlay(3)">▶</button>
+          <button class="btn-buy">Kup Beat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 4 -->
+    <div class="beat-card" data-beat="4">
+      <div class="beat-id">#0126004</div>
+      <div class="beat-name">VARSOVIAN NIGHTS</div>
+      <div class="beat-tags">
+        <span class="beat-tag">Street</span>
+        <span class="beat-tag">Dark</span>
+      </div>
+      <div class="beat-meta">
+        <div class="beat-bpm">BPM <span>95</span></div>
+        <div class="beat-bpm">KEY <span>E min</span></div>
+      </div>
+      <div class="beat-waveform" id="wave4"></div>
+      <div class="beat-footer">
+        <div class="beat-price">
+          149 zł
+          <small>Licencja MP3</small>
+        </div>
+        <div class="beat-buy">
+          <button class="btn-play" onclick="togglePlay(4)">▶</button>
+          <button class="btn-buy">Kup Beat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 5 -->
+    <div class="beat-card" data-beat="5">
+      <div class="beat-id">#0126005</div>
+      <div class="beat-name">IRON THRONE</div>
+      <div class="beat-tags">
+        <span class="beat-tag">Trap</span>
+        <span class="beat-tag">Epic</span>
+      </div>
+      <div class="beat-meta">
+        <div class="beat-bpm">BPM <span>132</span></div>
+        <div class="beat-bpm">KEY <span>D min</span></div>
+      </div>
+      <div class="beat-waveform" id="wave5"></div>
+      <div class="beat-footer">
+        <div class="beat-price">
+          249 zł
+          <small>Licencja Unlimited</small>
+        </div>
+        <div class="beat-buy">
+          <button class="btn-play" onclick="togglePlay(5)">▶</button>
+          <button class="btn-buy">Kup Beat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Beat 6 -->
+    <div class="beat-card" data-beat="6">
+      <div class="beat-id">#0126006</div>
+      <div class="beat-name">VOID WALKER</div>
+      <div class="beat-tags">
+        <span class="beat-tag">Ambient Trap</span>
+        <span class="beat-tag">Dark</span>
+      </div>
+      <div class="beat-meta">
+        <div class="beat-bpm">BPM <span>120</span></div>
+        <div class="beat-bpm">KEY <span>G min</span></div>
+      </div>
+      <div class="beat-waveform" id="wave6"></div>
+      <div class="beat-footer">
+        <div class="beat-price">
+          199 zł
+          <small>Licencja Unlimited</small>
+        </div>
+        <div class="beat-buy">
+          <button class="btn-play" onclick="togglePlay(6)">▶</button>
+          <button class="btn-buy">Kup Beat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALBUMS -->
+<section class="albums-section" id="albums">
+  <div class="section-label">// 02 — Dyskografia & Sklep</div>
+  <h2 class="section-title">ALBUMY<br>& PŁYTY</h2>
+
+  <div class="albums-grid">
+    <div class="album-card">
+      <div class="album-placeholder">S1</div>
+      <div class="album-overlay">
+        <div class="album-title">DARK MATTER VOL. 1</div>
+        <div class="album-year">2024 · 12 TRACKÓW</div>
+        <div class="album-actions">
+          <a href="#" class="btn-stream">▶ Odsłuchaj</a>
+          <button class="btn-buy-album">Kup CD — 59 zł</button>
+        </div>
+      </div>
+    </div>
+    <div class="album-card">
+      <div class="album-placeholder">S2</div>
+      <div class="album-overlay">
+        <div class="album-title">STREET CHRONICLES</div>
+        <div class="album-year">2023 · 10 TRACKÓW</div>
+        <div class="album-actions">
+          <a href="#" class="btn-stream">▶ Odsłuchaj</a>
+          <button class="btn-buy-album">Kup CD — 59 zł</button>
+        </div>
+      </div>
+    </div>
+    <div class="album-card">
+      <div class="album-placeholder">S3</div>
+      <div class="album-overlay">
+        <div class="album-title">VARSOVIAN NIGHTS</div>
+        <div class="album-year">2022 · 14 TRACKÓW</div>
+        <div class="album-actions">
+          <a href="#" class="btn-stream">▶ Odsłuchaj</a>
+          <button class="btn-buy-album">Kup CD — 49 zł</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services-section" id="services">
+  <div class="section-label">// 03 — Usługi</div>
+  <h2 class="section-title">CO<br>OFERUJĘ</h2>
+
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-number">01</div>
+      <div class="service-icon">🎛️</div>
+      <div class="service-name">MIXING</div>
+      <div class="service-desc">Profesjonalny miks Twojego projektu. Analogowe brzmienie, ciepły sound. Praca na najwyższej klasy pluginach.</div>
+      <div class="service-price">OD 300 ZŁ / UTWÓR</div>
+      <a href="#contact" class="service-cta">Zamów →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-number">02</div>
+      <div class="service-icon">🔊</div>
+      <div class="service-name">MASTERING</div>
+      <div class="service-desc">Mastering gotowy na streaming, CD i vinyl. Głośność, przestrzeń i punch którego Twoja muzyka potrzebuje.</div>
+      <div class="service-price">OD 200 ZŁ / UTWÓR</div>
+      <a href="#contact" class="service-cta">Zamów →</a>
+    </div>
+    <div class="service-card">
+      <div class="service-number">03</div>
+      <div class="service-icon">🎵</div>
+      <div class="service-name">CUSTOM BEAT</div>
+      <div class="service-desc">Beat szyty na miarę. Pełna komunikacja, próbki, zmiany aż do pełnej satysfakcji. Twój styl, mój sound.</div>
+      <div class="service-price">OD 500 ZŁ</div>
+      <a href="#contact" class="service-cta">Zamów →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+  <div class="section-label">// 04 — O mnie</div>
+  <div class="about-inner">
+    <div class="about-visual">
+      <div class="about-visual-inner">M</div>
+      <div class="about-badge">
+        <div class="about-badge-num">10+</div>
+        <div class="about-badge-txt">LAT W GRZE</div>
+      </div>
+    </div>
+    <div class="about-content">
+      <h2 class="section-title" style="margin-bottom:24px;">MICHAŁ<br>O$KA</h2>
+      <p>Warszawski producent muzyczny, grafik i fotograf. Tworzę mroczne, uliczne bity hip-hopowe z ciepłym, analogowym brzmieniem — muzykę która ma charakter i klimat.</p>
+      <p>Właściciel studia Superelaks. Pracuję z artystami z całej Polski, dostarczając bity, mixing i mastering na najwyższym poziomie.</p>
+      <div class="about-skills">
+        <span class="skill-tag">Hip Hop</span>
+        <span class="skill-tag">Trap</span>
+        <span class="skill-tag">Boom Bap</span>
+        <span class="skill-tag">Mixing</span>
+        <span class="skill-tag">Mastering</span>
+        <span class="skill-tag">Sound Design</span>
+        <span class="skill-tag">Bettermaker</span>
+        <span class="skill-tag">Studio One</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div>
+      <h2 class="contact-title">POGADAJMY<br>O MUZYCE</h2>
+      <p class="contact-sub">Szukasz bitu, chcesz zamówić mixing lub mastering? Napisz — odpiszę najszybciej jak mogę.</p>
+    </div>
+    <form class="contact-form">
+      <div class="form-group">
+        <label class="form-label">Imię / Pseudonim</label>
+        <input type="text" class="form-input" placeholder="Twój nick artystyczny">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" placeholder="kontakt@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Czego szukasz?</label>
+        <select class="form-select">
+          <option>Zakup beatu</option>
+          <option>Custom beat</option>
+          <option>Mixing</option>
+          <option>Mastering</option>
+          <option>Zakup albumu</option>
+          <option>Inne</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Wiadomość</label>
+        <textarea class="form-textarea" placeholder="Opisz swój projekt..."></textarea>
+      </div>
+      <button type="submit" class="form-submit">Wyślij Wiadomość →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">SUPER<span>ELAKS</span></div>
+      <p style="color:var(--gray); font-size:13px; margin-top:12px; max-width:280px; line-height:1.6;">Warsaw-Based Beat Producer.<br>Dark. Street. Analog.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Sklep</h4>
+        <ul>
+          <li><a href="#">Wszystkie Bity</a></li>
+          <li><a href="#">Albumy</a></li>
+          <li><a href="#">Licencje</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Usługi</h4>
+        <ul>
+          <li><a href="#">Mixing</a></li>
+          <li><a href="#">Mastering</a></li>
+          <li><a href="#">Custom Beats</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Info</h4>
+        <ul>
+          <li><a href="#">O mnie</a></li>
+          <li><a href="#">Kontakt</a></li>
+          <li><a href="#">Regulamin</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 SUPERELAKS — MICHAŁ OŚKA. ALL RIGHTS RESERVED.</div>
+    <div class="footer-socials">
+      <a href="#" class="social-link">SOUNDCLOUD</a>
+      <a href="#" class="social-link">INSTAGRAM</a>
+      <a href="#" class="social-link">YOUTUBE</a>
+      <a href="#" class="social-link">BEATSTARS</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx - 6 + 'px';
+    cursor.style.top = my - 6 + 'px';
+  });
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx - 18 + 'px';
+    ring.style.top = ry - 18 + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  // WAVEFORMS
+  for (let i = 1; i <= 6; i++) {
+    const w = document.getElementById('wave' + i);
+    if (!w) continue;
+    const heights = [0.3,0.6,0.4,0.8,0.5,0.7,0.3,0.9,0.4,0.6,0.8,0.3,0.5,0.7,0.4,0.6,0.3,0.8,0.5,0.4,0.7,0.6,0.3,0.5,0.8,0.4,0.6,0.3,0.7,0.5];
+    heights.forEach(h => {
+      const bar = document.createElement('div');
+      bar.className = 'waveform-bar';
+      bar.style.height = (h * 36 + 4) + 'px';
+      w.appendChild(bar);
+    });
+  }
+
+  // PLAY TOGGLE
+  let playing = null;
+  function togglePlay(id) {
+    const cards = document.querySelectorAll('.beat-card');
+    const btns = document.querySelectorAll('.btn-play');
+    if (playing === id) {
+      cards[id-1].classList.remove('playing');
+      btns[id-1].textContent = '▶';
+      playing = null;
+    } else {
+      if (playing !== null) {
+        cards[playing-1].classList.remove('playing');
+        btns[playing-1].textContent = '▶';
+      }
+      cards[id-1].classList.add('playing');
+      btns[id-1].textContent = '■';
+      playing = id;
+    }
+  }
+
+  // FILTER BUTTONS
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // NAV SCROLL
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('nav');
+    if (window.scrollY > 80) {
+      nav.style.background = 'rgba(8,8,8,0.97)';
+      nav.style.borderBottomColor = 'var(--border)';
+    } else {
+      nav.style.background = 'linear-gradient(to bottom, rgba(8,8,8,0.95), transparent)';
+      nav.style.borderBottomColor = 'transparent';
+    }
+  });
+</script>
+</body>
+</html>
